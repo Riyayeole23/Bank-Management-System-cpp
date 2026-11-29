@@ -1,5 +1,6 @@
 #include<iostream>
 #include<vector>
+#include<string>
 using namespace std;
 class bank;
 class bankAccount{
@@ -7,11 +8,13 @@ class bankAccount{
     int accNumber;
     int balance;
     string name;
+    int pin;
     public:
-    bankAccount(int accNo, string n, int b){
+    bankAccount(int accNo, string n, int b, int p){
         accNumber=accNo;
         balance=b;
         name=n;
+        pin=p;
     }
     vector<string>Transactions;
     int getaccNumber(){
@@ -26,6 +29,9 @@ class bankAccount{
     
     void setBalance(int b){
         balance= b;
+    }
+    int getPin(){
+        return pin;
     }
     void deposit(){
         int amount;
@@ -93,9 +99,10 @@ class bankAccount{
             cout<<"No transaction history available"<<endl;
         }
         else{
-        for(int i=0; i<Transactions.size(); i++){
             cout<<"transaction history is: "<<endl;
+        for(int i=0; i<Transactions.size(); i++){
             cout<<Transactions[i]<<endl;
+            
             }
         }
     }
@@ -155,11 +162,12 @@ class bank{
     public:
     vector<bankAccount>Accounts;
     bank(){
-    Accounts.push_back(bankAccount(101, "Riya", 5000));
-    Accounts.push_back(bankAccount(102, "kalpita", 8000));
-    Accounts.push_back(bankAccount(103, "Om", 10000));
+    Accounts.push_back(bankAccount(101, "Riya", 5000, 1234));
+    Accounts.push_back(bankAccount(102, "kalpita", 8000, 2345));
+    Accounts.push_back(bankAccount(103, "Om", 10000, 3456));
     }
     void createAccount(){
+
         int accNo;
         while(true){
             
@@ -200,81 +208,150 @@ class bank{
         string n;
         cout<<"enter the name of account holder"<<endl;
         cin>>n;
+        int p;
+        cout<<"create 4-digit pin"<<endl;
+        cin>>p;
+        if(p<1000 || p>9999){
+            cout<<"pin must contain 4-digits"<<endl;
+            return;
+        }
         int b=0;
-        bankAccount newAccount(accNo, n, b);
+        bankAccount newAccount(accNo, n, b, p);
         Accounts.push_back(newAccount);
         cout<<"account created successfully"<<endl;
         cout<<"your initial bank balance is 0"<<endl;
     }
     void openAccount(){
             int accNo;
+            int accPin;
             cout<<"enter account number"<<endl;
             cin>>accNo;
             for(int i=0; i<Accounts.size(); i++){
+                
                 if(Accounts[i].getaccNumber()==accNo){
-                    cout<<"welcome "<<Accounts[i].getName()<<endl;
-                    Accounts[i].bankMenu();
-                    return;
+                    int attempts=3;
+                    while(attempts>0){
+                        cout<<"enter your pin"<<endl;
+                        cin>>accPin;
+                    if(accPin==Accounts[i].getPin()){
+                        cout<<"Login successfull!!!"<<endl;
+                        Accounts[i].bankMenu();
+                        
+                        return;
+                    }
+                    else{
+                        attempts--;
+                        cout<<"incorrect pin!!"<<endl;
+                        cout<<"attempts left "<<attempts<<endl;
+                    }
                 }
-            }
-            cout<<"account not found"<<endl;
-    }
-    
-    void transferMoney(){
-        
-        int senderAccNO;
-        int receiverAccNo;
-        int amount;
-        int senderIndex=-1;
-        int receiverIndex=-1;
-        while(senderIndex==-1){
-            cout<<"enter sender's account number"<<endl;
-            cin>>senderAccNO;
-            for(int i=0; i<Accounts.size(); i++){
-                if(Accounts[i].getaccNumber()==senderAccNO){
-                senderIndex=i;
-            }
-        }
-        if(senderIndex==-1){
-            cout<<"account not found"<<endl;
-        }
-    }
-    
-        while(receiverIndex==-1){
-            cout<<"enter receiver's account number"<<endl;
-            cin>>receiverAccNo;
-            if(senderAccNO==receiverAccNo){
-                cout<<"can't transfer money to same account"<<endl;
-                continue;
-        }
-            for(int i=0; i<Accounts.size(); i++){
-                if(Accounts[i].getaccNumber()==receiverAccNo){
-                    receiverIndex=i;
-                    break;
-            }
-        }
-            if(receiverIndex==-1){
-                cout<<"account not found"<<endl;
+                cout<<"login failed!! too many attempts"<<endl;
                 return;
             }
         }
-        
-            
-            cout<<"enter amount to tranfer"<<endl;
-            cin>>amount;
-            if(amount>0 && amount<=Accounts[senderIndex].getBalance()){
-                Accounts[senderIndex].setBalance(Accounts[senderIndex].getBalance()-amount);
-                Accounts[receiverIndex].setBalance(Accounts[receiverIndex].getBalance()+amount);
+        cout<<"account not found"<<endl;
+    }
+    void transferMoney() {
+    int senderAccNO;
+    int receiverAccNo;
+    int enteredPin;
+    int amount;
 
+    // Sender account
+    while(true) {
+        cout << "Enter sender's account number: ";
+        cin >> senderAccNO;
+
+        for(int i = 0; i < Accounts.size(); i++) {
+
+            if(Accounts[i].getaccNumber() == senderAccNO) {
+
+                int attempts = 3;
+
+                while(attempts > 0) {
+                    cout << "Enter sender's PIN: ";
+                    cin >> enteredPin;
+
+                    if(Accounts[i].getPin() == enteredPin) {
+                        cout << "Sender verified successfully!" << endl;
+                        break;
+                    }
+                    else {
+                        attempts--;
+                        cout << "Incorrect PIN! Attempts left: "
+                             << attempts << endl;
+                    }
+                }
+
+                if(attempts == 0) {
+                    cout << "Login failed!" << endl;
+                    return;
+                }
+
+                // Receiver account
+                while(true) {
+                    cout << "Enter receiver's account number: ";
+                    cin >> receiverAccNo;
+
+                    if(senderAccNO == receiverAccNo) {
+                        cout << "Cannot transfer to the same account!" << endl;
+                        continue;
+                    }
+
+                    for(int j = 0; j < Accounts.size(); j++) {
+
+                        if(Accounts[j].getaccNumber() == receiverAccNo) {
+
+                            // Transfer amount
+                            while(true) {
+                                cout << "Enter amount to transfer: ";
+                                cin >> amount;
+
+                                if(amount > 0 &&
+                                   amount <= Accounts[i].getBalance()) {
+                                    break;
+                                }
+                                else {
+                                    cout << "Invalid amount or insufficient balance!" << endl;
+                                }
+                            }
+
+                            Accounts[i].setBalance(
+                                Accounts[i].getBalance() - amount
+                            );
+                            Accounts[i].Transactions.push_back("Transferred" + to_string(amount));
+
+                            Accounts[j].setBalance(
+                                Accounts[j].getBalance() + amount
+                            );
+                            Accounts[j].Transactions.push_back("Received"+ to_string(amount));
+
+                            cout << "Money transferred successfully!" << endl;
+
+                            cout << "Sender's new balance: "
+                                 << Accounts[i].getBalance() << endl;
+
+                            cout << "Receiver's new balance: "
+                                 << Accounts[j].getBalance() << endl;
+
+                            return;
+                        }
+                    }
+
+                    cout << "Receiver account not found! Try again." << endl;
+                }
             }
-            else{
-                cout<<"invalid amount or insufficient balance"<<endl;
-            }
-            cout<<"money transferred successfully"<<endl;
-            cout<<"balance of account "<<Accounts[senderIndex].getaccNumber() <<"is "<< Accounts[senderIndex].getBalance() << endl;
-            cout<<"balance of account "<<Accounts[receiverIndex].getaccNumber() <<"is "<< Accounts[receiverIndex].getBalance() << endl;
-        
         }
+
+        cout << "Sender account not found! Try again." << endl;
+    }
+}
+
+
+                    
+    
+
+
     void deleteAccount(){
         int delete_acc;
         cout<<"enter account number to delete"<<endl;
@@ -310,8 +387,10 @@ class bank{
                 break;
                 case 3:
                 transferMoney();
+                break;
                 case 4:
                 deleteAccount();
+                break;
                 case 5:
                 cout<<"thankyou!! visit again"<<endl;
                 break;
@@ -321,6 +400,7 @@ class bank{
         }
     }
 };
+
 
    
         
